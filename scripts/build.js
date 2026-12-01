@@ -1,11 +1,9 @@
 const postcss = require('postcss')
 const fs = require('fs-extra')
-const { exec: execCallback } = require('node:child_process')
 const path = require('node:path')
 const { pathToFileURL } = require('node:url')
-const { promisify } = require('node:util')
 const { chromium } = require('@playwright/test')
-const exec = promisify(execCallback)
+const { render } = require('../index.js')
 
 async function copyPublic() {
   try {
@@ -20,7 +18,9 @@ async function copyPublic() {
 
 async function buildHtml() {
   try {
-    await exec('npx resume export public/index.html --resume src/resume.json --theme .')
+    const resume = await fs.readJson('src/resume.json')
+    const html = await render(resume)
+    await fs.outputFile('public/index.html', html)
     console.log('✅ HTML built')
   } catch (error) {
     console.error('❌ Error building HTML:', error)
@@ -58,7 +58,7 @@ async function buildPdf() {
   try {
     browser = await chromium.launch({ headless: true })
     const page = await browser.newPage()
-    await page.goto(pathToFileURL(path.join(__dirname, 'public/index.html')).href, {
+    await page.goto(pathToFileURL(path.join(__dirname, '..', 'public/index.html')).href, {
       waitUntil: 'networkidle',
     })
     await page.pdf({
@@ -74,7 +74,7 @@ async function buildPdf() {
   }
 }
 
-async function watch() {
+async function watch(preview) {
   const { watch } = await import('chokidar')
   let pending = Promise.resolve()
   console.log('👀 Watching for changes...')
@@ -85,6 +85,7 @@ async function watch() {
       .then(async () => {
         console.log(`🛠️ Changes detected in ${changedPath}`)
         await buildAssets()
+        preview?.reload()
       })
       .catch((error) => {
         console.error('❌ Rebuild failed:', error)
@@ -113,13 +114,25 @@ async function buildAssets() {
 async function build() {
   await buildAssets()
 
-  if (process.argv.includes('--watch')) {
-    const watcher = await watch()
-    for (const signal of ['SIGINT', 'SIGTERM']) {
-      process.once(signal, async () => {
-        await watcher.close()
+  const shouldServe = process.argv.includes('--serve')
+  if (!shouldServe && !process.argv.includes('--watch')) return
+
+  const preview = shouldServe ? require('browser-sync').create() : undefined
+  const watcher = await watch(preview)
+  for (const signal of ['SIGINT', 'SIGTERM']) {
+    process.once(signal, async () => {
+      preview?.exit()
+      await watcher.close()
+    })
+  }
+
+  if (preview) {
+    await new Promise((resolve, reject) => {
+      preview.init({ server: 'public', port: 4000, open: process.env.CI ? false : 'local', ui: false }, (error) => {
+        if (error) reject(error)
+        else resolve()
       })
-    }
+    })
   }
 }
 
