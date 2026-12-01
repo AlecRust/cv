@@ -3,17 +3,17 @@
   "version": "1.0.0",
   "private": true,
   "author": "Alec Rust (https://www.alecrust.com/)",
-  "packageManager": "npm@12.2.3",
+  "packageManager": "bun@1.4.5",
   "scripts": {
-    "dev": "node scripts/build.js --serve",
-    "build": "node scripts/build.js",
+    "dev": "bun scripts/build.js --serve",
+    "build": "bun scripts/build.js",
     "test": "playwright test",
     "lint": "biome ci . && stylelint '**/*.css'",
     "format": "biome check --write . && stylelint --fix '**/*.css'",
-    "watch": "node scripts/build.js --watch",
-    "validate-schema": "node scripts/validate-schema.js",
+    "watch": "bun scripts/build.js --watch",
+    "validate-schema": "bun scripts/validate-schema.js",
     "spellcheck": "cspell",
-    "prepare": "husky"
+    "prepare": "bun run husky"
   },
   "browserslist": [
     "defaults"

@@ -4,5 +4,5 @@ Static site for my CV using [JSON Resume](https://jsonresume.org/).
 
 ## Quick start
 
-1. `npm install`
-2. `npm run dev`
+1. `bun install`
+2. `bun run dev`
