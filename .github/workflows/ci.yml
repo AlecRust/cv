@@ -82,14 +82,11 @@ jobs:
       - name: Run spellcheck
         run: npm run spellcheck
 
-  deploy:
+  build-pages:
     if: github.ref == 'refs/heads/main'
     needs: [lint, test, validate-schema, check-spelling]
-    name: Deploy
+    name: Build Pages
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -109,6 +106,15 @@ jobs:
         uses: actions/upload-pages-artifact@v5
         with:
           path: "public"
+
+  deploy:
+    needs: build-pages
+    name: Deploy
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5
