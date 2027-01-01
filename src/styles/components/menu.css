@@ -1,8 +1,5 @@
 /* TODO: Rewrite this using flexbox, remove .u-cf */
 
-.Menu {
-}
-
 .Menu-list {
   margin-bottom: 0;
   padding-left: 0;
@@ -27,10 +24,6 @@
   border-top: 1px solid var(--color-light-gray);
   border-right: 0;
   font-size: 13px;
-}
-
-.Menu-item--main .Menu-link {
-  font-weight: bold;
 }
 
 @media (--md-viewport-min) {
@@ -59,6 +52,10 @@
   &:hover {
     background-color: #fff;
   }
+}
+
+.Menu-item--main .Menu-link {
+  font-weight: bold;
 }
 
 @media print {

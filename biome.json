@@ -17,17 +17,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended",
-      "style": {
-        "noDescendingSpecificity": "off"
-      },
-      "correctness": {
-        "noUnknownMediaFeatureName": "off"
-      },
-      "suspicious": {
-        "noEmptyBlock": "off",
-        "noUnknownAtRules": "off"
-      }
+      "preset": "recommended"
     }
   },
   "assist": {
