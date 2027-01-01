@@ -29,7 +29,7 @@
     "browser-sync": "^3.0.4",
     "chokidar": "^6.0.1",
     "cspell": "^10.7.0",
-    "cssnano": "^9.9.0",
+    "cssnano": "^10.3.0",
     "fs-extra": "^11.4.1",
     "handlebars": "^4.7.10",
     "husky": "^9.1.7",
